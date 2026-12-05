@@ -2,7 +2,7 @@
 <html lang="pt-BR" class="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Bar do Robinho</title>
   
   <!-- CONFIGURAÇÕES DE APP NATIVO (PWA) -->
@@ -11,14 +11,19 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#0a0c10">
 
-    <!-- ÍCONES DO APP (FAVICON, ANDROID E IPHONE/IPAD) -->
+  <!-- ÍCONES DO APP (FAVICON, ANDROID E IPHONE/IPAD) -->
   <link rel="icon" type="image/png" sizes="192x192" href="./logo.jpg">
-  <link rel="icon" type="image/png" sizes="512x512" href="./logo.g">
+  <link rel="icon" type="image/png" sizes="512x512" href="./logo.jpg">
   <link rel="apple-touch-icon" href="./logo.jpg">
 
-  
   <link rel="manifest" href="./manifest.json">
-  <script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js', { scope: '/ControleBar/' }).catch(()=>{}); }</script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      });
+    }
+  </script>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -42,11 +47,11 @@
           },
           colors: {
             surface: {
-              950: '#0a0c10', // Fundo principal
-              900: '#0f1218', // Sidebar e Header
-              850: '#141820', // Containers/Cards principais
-              800: '#1a1f29', // Cards internos
-              750: '#222834', // Hover / Inputs
+              950: '#0a0c10',
+              900: '#0f1218',
+              850: '#141820',
+              800: '#1a1f29',
+              750: '#222834',
             }
           }
         }
@@ -54,22 +59,17 @@
     }
   </script>
 
-  <!-- Ícone para iOS / Safari -->
-<link rel="apple-touch-icon" href="./natal.jpg" />
-<meta name="theme-color" content="#b91c1c" />
-
-<link rel="manifest" href="./manifest.json" />
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js', { scope: './' });
-    });
-  }
-</script>
-  
-  
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0a0c10; color: #f1f5f9; }
+    html, body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0a0c10;
+      color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Suporte para iPhone com notch e barra inferior */
+    .safe-top { padding-top: env(safe-area-inset-top, 0px); }
+    .safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem); }
+    
     ::-webkit-scrollbar { width: 4px; height: 4px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #262d3d; border-radius: 4px; }
@@ -77,38 +77,41 @@
     .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 </head>
-<body class="h-screen overflow-hidden flex flex-col md:flex-row bg-surface-950 text-slate-100 select-none">
+<body class="min-h-[100dvh] md:h-[100dvh] md:overflow-hidden flex flex-col md:flex-row bg-surface-950 text-slate-100 select-none">
 
-  <!-- ==================== SIDEBAR ESQUERDA ==================== -->
-  <aside class="w-full md:w-60 bg-surface-900 border-b md:border-b-0 md:border-r border-slate-800/80 flex flex-col justify-between flex-shrink-0 z-20">
+  <!-- ==================== SIDEBAR / TOPO MOBILE ==================== -->
+  <aside class="w-full md:w-60 bg-surface-900 border-b md:border-b-0 md:border-r border-slate-800/80 flex flex-col justify-between flex-shrink-0 sticky top-0 md:static z-30 safe-top">
     
-    <!-- Topo / Logo -->
     <div>
-      <div class="p-3.5 md:p-4 flex items-center justify-between md:justify-start gap-3 border-b border-slate-800/60">
+      <div class="px-4 py-3 md:p-4 flex items-center justify-between gap-3 border-b border-slate-800/60">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-amber-500 flex items-center justify-center shadow-lg shadow-amber-500/20">
-            <i data-lucide="crown" class="text-surface-950 w-4 h-4 stroke-[2.5]"></i>
+          <div class="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center shadow-lg shadow-amber-500/20">
+            <i data-lucide="beer" class="text-surface-950 w-5 h-5 stroke-[2.5]"></i>
           </div>
-          <span class="font-extrabold text-sm tracking-tight text-white">Vendas de Domingo</span>
+          <div>
+            <span class="font-extrabold text-sm tracking-tight text-white block leading-tight">Bar do Robinho</span>
+            <span class="text-[10px] text-amber-400 font-semibold block md:hidden" id="mobile-saldo-topo">A receber: R$ 0,00</span>
+          </div>
         </div>
         <!-- Botão menu mobile -->
-        <button onclick="document.getElementById('mobile-nav').classList.toggle('hidden')" class="md:hidden p-1.5 rounded-lg bg-surface-800 text-slate-300">
-          <i data-lucide="menu" class="w-5 h-5"></i>
+        <button onclick="toggleMenuMobile()" class="md:hidden flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-800 border border-slate-700 text-slate-200 text-xs font-bold active:scale-95">
+          <i data-lucide="menu" class="w-4 h-4 text-amber-400"></i>
+          <span>Menu</span>
         </button>
       </div>
 
       <!-- Menu de Navegação -->
-      <nav id="mobile-nav" class="hidden md:block p-3 space-y-4 overflow-y-auto max-h-[calc(100vh-180px)]">
+      <nav id="mobile-nav" class="hidden md:block p-3 space-y-4 overflow-y-auto max-h-[75dvh] md:max-h-[calc(100vh-180px)] bg-surface-900 border-b md:border-b-0 border-slate-800 shadow-2xl md:shadow-none">
         <!-- Grupo: Operação -->
         <div>
           <p class="px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Operação</p>
           <div class="space-y-1">
-            <button onclick="mudarAba('comandas')" id="btn-comandas" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition-all bg-amber-500/15 text-amber-400 border border-amber-500/30">
+            <button onclick="mudarAba('comandas')" id="btn-comandas" class="nav-item w-full flex items-center justify-between px-3 py-2.5 md:py-2 rounded-xl text-xs font-semibold transition-all bg-amber-500/15 text-amber-400 border border-amber-500/30">
               <span class="flex items-center gap-2.5"><i data-lucide="shopping-bag" class="w-4 h-4"></i> Comandas</span>
             </button>
-            <button onclick="mudarAba('devedores')" id="btn-devedores" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-surface-800 transition-all">
+            <button onclick="mudarAba('devedores')" id="btn-devedores" class="nav-item w-full flex items-center justify-between px-3 py-2.5 md:py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-surface-800 transition-all">
               <span class="flex items-center gap-2.5"><i data-lucide="wallet" class="w-4 h-4"></i> Fiados por Data</span>
-              <span id="badge-devedores" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-surface-800 text-slate-400">0</span>
+              <span id="badge-devedores" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-500/20 text-red-300">0</span>
             </button>
           </div>
         </div>
@@ -117,13 +120,13 @@
         <div>
           <p class="px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Financeiro</p>
           <div class="space-y-1">
-            <button onclick="mudarAba('lucro')" id="btn-lucro" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-surface-800 transition-all">
+            <button onclick="mudarAba('lucro')" id="btn-lucro" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 md:py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-surface-800 transition-all">
               <i data-lucide="trending-up" class="w-4 h-4"></i> Financeiro
             </button>
-            <button onclick="mudarAba('compras')" id="btn-compras" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-surface-800 transition-all">
+            <button onclick="mudarAba('compras')" id="btn-compras" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 md:py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-surface-800 transition-all">
               <i data-lucide="shopping-cart" class="w-4 h-4"></i> Gastos & Compras
             </button>
-            <button onclick="mudarAba('historico')" id="btn-historico" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-surface-800 transition-all">
+            <button onclick="mudarAba('historico')" id="btn-historico" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 md:py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-surface-800 transition-all">
               <i data-lucide="history" class="w-4 h-4"></i> Pagamentos
             </button>
           </div>
@@ -133,11 +136,11 @@
         <div>
           <p class="px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Cadastros</p>
           <div class="space-y-1">
-            <button onclick="mudarAba('clientes')" id="btn-clientes" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-surface-800 transition-all">
+            <button onclick="mudarAba('clientes')" id="btn-clientes" class="nav-item w-full flex items-center justify-between px-3 py-2.5 md:py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-surface-800 transition-all">
               <span class="flex items-center gap-2.5"><i data-lucide="users" class="w-4 h-4"></i> Clientes</span>
               <span id="badge-clientes" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-surface-800 text-slate-400">0</span>
             </button>
-            <button onclick="mudarAba('produtos')" id="btn-produtos" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-surface-800 transition-all">
+            <button onclick="mudarAba('produtos')" id="btn-produtos" class="nav-item w-full flex items-center justify-between px-3 py-2.5 md:py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-surface-800 transition-all">
               <span class="flex items-center gap-2.5"><i data-lucide="package" class="w-4 h-4"></i> Produtos</span>
               <span id="badge-produtos" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-surface-800 text-slate-400">0</span>
             </button>
@@ -146,7 +149,7 @@
       </nav>
     </div>
 
-    <!-- Rodapé da Sidebar (Resumo Rápido) -->
+    <!-- Rodapé da Sidebar Desktop -->
     <div class="hidden md:block p-3 border-t border-slate-800/80 space-y-2.5">
       <div class="p-3 rounded-xl bg-surface-850 border border-slate-800/90">
         <p class="text-[10px] font-medium text-slate-400">A receber em comandas</p>
@@ -164,29 +167,29 @@
   </aside>
 
   <!-- ==================== ÁREA PRINCIPAL DIREITA ==================== -->
-  <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+  <div class="flex-1 flex flex-col min-w-0 md:h-full md:overflow-hidden">
     
     <!-- BARRA SUPERIOR (BREADCRUMB + DATA + SINCRONIZAR) -->
-    <header class="h-14 bg-surface-900/90 border-b border-slate-800/80 px-4 flex items-center justify-between flex-shrink-0">
+    <header class="min-h-[3.5rem] bg-surface-900/90 border-b border-slate-800/80 px-3 md:px-4 py-2 flex flex-wrap items-center justify-between gap-2 flex-shrink-0">
       <div class="flex items-center gap-2 text-xs">
-        <span class="text-slate-500 font-medium hidden sm:inline">Club Deluxe</span>
+        <span class="text-slate-500 font-medium hidden sm:inline">Bar do Robinho</span>
         <span class="text-slate-600 hidden sm:inline">/</span>
         <span id="header-titulo-aba" class="font-bold text-slate-100 text-sm">Comandas</span>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2">
         <!-- Seletor de Data do Evento -->
-        <div class="flex items-center gap-1.5 bg-surface-850 border border-slate-800 rounded-lg px-2.5 py-1.5">
+        <div class="flex items-center gap-1.5 bg-surface-850 border border-slate-800 rounded-xl px-2.5 py-1.5">
           <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-400"></i>
           <input type="date" id="input-data-evento" onchange="renderizarTudo()" class="bg-transparent text-xs font-bold text-slate-200 outline-none cursor-pointer">
         </div>
 
-        <button onclick="carregarDadosDoSupabase()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-850 hover:bg-surface-800 border border-slate-700/80 text-xs font-semibold text-slate-200 transition-all active:scale-95">
+        <button onclick="carregarDadosDoSupabase()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-surface-850 hover:bg-surface-800 border border-slate-700/80 text-xs font-semibold text-slate-200 transition-all active:scale-95" title="Sincronizar">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-slate-400"></i>
           <span class="hidden sm:inline">Sincronizar</span>
         </button>
 
-        <button onclick="mudarAba('clientes')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-surface-950 text-xs font-bold transition-all shadow-md shadow-amber-500/10">
+        <button onclick="mudarAba('clientes')" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-surface-950 text-xs font-bold transition-all shadow-md shadow-amber-500/10 active:scale-95">
           <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Novo Amigo</span>
         </button>
@@ -194,36 +197,36 @@
     </header>
 
     <!-- CONTEÚDO DAS ABAS -->
-    <main class="flex-1 overflow-y-auto md:overflow-hidden p-3 md:p-4 bg-surface-950">
+    <main class="flex-1 md:overflow-hidden p-3 md:p-4 bg-surface-950 safe-bottom">
 
-      <!-- ==================== ABA 1: COMANDAS (LAYOUT IDÊNTICO À IMAGEM) ==================== -->
-      <div id="aba-comandas" class="h-full grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- ==================== ABA 1: COMANDAS ==================== -->
+      <div id="aba-comandas" class="md:h-full flex flex-col lg:grid lg:grid-cols-12 gap-4">
         
         <!-- COLUNA CENTRAL: BLOCO CLIENTES + BLOCO PRODUTOS -->
-        <div class="lg:col-span-8 flex flex-col gap-3.5 h-full overflow-hidden">
+        <div class="lg:col-span-8 flex flex-col gap-3.5 md:h-full md:overflow-hidden">
           
           <!-- DIV 1: SELEÇÃO DE AMIGOS / CLIENTES -->
-          <div class="bg-surface-850 border border-slate-800/90 rounded-2xl p-3.5 flex flex-col flex-1 min-h-[250px] overflow-hidden shadow-xl">
+          <div class="bg-surface-850 border border-slate-800/90 rounded-2xl p-3.5 flex flex-col md:flex-1 md:min-h-[240px] md:overflow-hidden shadow-xl">
             <!-- Barra de Busca + Filtros -->
-            <div class="flex flex-col sm:flex-row gap-2.5 justify-between items-stretch sm:items-center mb-3 flex-shrink-0">
+            <div class="flex flex-col sm:flex-row gap-2 justify-between items-stretch sm:items-center mb-3 flex-shrink-0">
               <div class="relative flex-1">
                 <i data-lucide="search" class="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                <input type="text" id="busca-cliente-comanda" oninput="renderizarTudo()" placeholder="Buscar amigo por nome..." class="w-full bg-surface-900 border border-slate-800 focus:border-amber-500/50 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 outline-none transition-all">
+                <input type="text" id="busca-cliente-comanda" oninput="renderizarTudo()" placeholder="Buscar amigo por nome..." class="w-full bg-surface-900 border border-slate-800 focus:border-amber-500/50 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-200 placeholder-slate-500 outline-none transition-all">
               </div>
               
-              <div class="flex bg-surface-900 p-0.5 rounded-xl border border-slate-800 self-start sm:self-auto">
-                <button onclick="setFiltroStatusCliente('todos')" id="filtro-cli-todos" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-surface-750 text-white transition-all">Todos</button>
-                <button onclick="setFiltroStatusCliente('abertos')" id="filtro-cli-abertos" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition-all">Em aberto</button>
-                <button onclick="setFiltroStatusCliente('quitados')" id="filtro-cli-quitados" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition-all">Quitados</button>
+              <div class="grid grid-cols-3 sm:flex bg-surface-900 p-1 rounded-xl border border-slate-800">
+                <button onclick="setFiltroStatusCliente('todos')" id="filtro-cli-todos" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-surface-750 text-white transition-all">Todos</button>
+                <button onclick="setFiltroStatusCliente('abertos')" id="filtro-cli-abertos" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition-all">Em aberto</button>
+                <button onclick="setFiltroStatusCliente('quitados')" id="filtro-cli-quitados" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition-all">Quitados</button>
               </div>
             </div>
 
             <!-- Grid de Cards de Clientes -->
-            <div id="grid-clientes-emojis" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2 overflow-y-auto pr-1 content-start flex-1"></div>
+            <div id="grid-clientes-emojis" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2 max-h-[240px] md:max-h-none overflow-y-auto pr-1 content-start md:flex-1"></div>
           </div>
 
           <!-- DIV 2: LANÇAR CONSUMO / PRODUTOS -->
-          <div class="bg-surface-850 border border-slate-800/90 rounded-2xl p-3.5 flex flex-col h-[46%] min-h-[230px] overflow-hidden shadow-xl">
+          <div class="bg-surface-850 border border-slate-800/90 rounded-2xl p-3.5 flex flex-col md:h-[46%] md:min-h-[230px] md:overflow-hidden shadow-xl">
             <div class="flex flex-wrap justify-between items-center gap-2 mb-2.5 flex-shrink-0">
               <div>
                 <h3 class="text-xs font-extrabold text-slate-100 flex items-center gap-1.5">
@@ -236,10 +239,10 @@
               <div class="flex items-center gap-1.5">
                 <span class="text-[11px] text-slate-500 font-medium">Qtd:</span>
                 <div class="flex bg-surface-900 p-0.5 rounded-lg border border-slate-800">
-                  <button onclick="setQtdMultiplicador(1)" id="btn-qtd-1" class="px-2 py-0.5 rounded text-[11px] font-extrabold bg-amber-500 text-surface-950 transition-all">1x</button>
-                  <button onclick="setQtdMultiplicador(2)" id="btn-qtd-2" class="px-2 py-0.5 rounded text-[11px] font-bold text-slate-400 hover:text-white transition-all">2x</button>
-                  <button onclick="setQtdMultiplicador(3)" id="btn-qtd-3" class="px-2 py-0.5 rounded text-[11px] font-bold text-slate-400 hover:text-white transition-all">3x</button>
-                  <button onclick="setQtdMultiplicador(6)" id="btn-qtd-6" class="px-2 py-0.5 rounded text-[11px] font-bold text-slate-400 hover:text-white transition-all">6x</button>
+                  <button onclick="setQtdMultiplicador(1)" id="btn-qtd-1" class="px-2.5 py-1 rounded text-[11px] font-extrabold bg-amber-500 text-surface-950 transition-all">1x</button>
+                  <button onclick="setQtdMultiplicador(2)" id="btn-qtd-2" class="px-2.5 py-1 rounded text-[11px] font-bold text-slate-400 hover:text-white transition-all">2x</button>
+                  <button onclick="setQtdMultiplicador(3)" id="btn-qtd-3" class="px-2.5 py-1 rounded text-[11px] font-bold text-slate-400 hover:text-white transition-all">3x</button>
+                  <button onclick="setQtdMultiplicador(6)" id="btn-qtd-6" class="px-2.5 py-1 rounded text-[11px] font-bold text-slate-400 hover:text-white transition-all">6x</button>
                 </div>
               </div>
             </div>
@@ -247,26 +250,26 @@
             <!-- Filtro rápido de Produto -->
             <div class="relative mb-2.5 flex-shrink-0">
               <i data-lucide="search" class="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input type="text" id="busca-produto-comanda" oninput="renderizarTudo()" placeholder="Filtrar cardápio (cerveja, espetinho, porção...)" class="w-full bg-surface-900 border border-slate-800 focus:border-amber-500/50 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 outline-none transition-all">
+              <input type="text" id="busca-produto-comanda" oninput="renderizarTudo()" placeholder="Filtrar cardápio (cerveja, espetinho, porção...)" class="w-full bg-surface-900 border border-slate-800 focus:border-amber-500/50 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-200 placeholder-slate-500 outline-none transition-all">
             </div>
 
             <!-- Grid de Produtos -->
-            <div id="lista-produtos-cards" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2 overflow-y-auto pr-1 content-start flex-1"></div>
+            <div id="lista-produtos-cards" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2 max-h-[240px] md:max-h-none overflow-y-auto pr-1 content-start md:flex-1"></div>
           </div>
 
         </div>
 
-        <!-- DIV 3: PAINEL DIREITO (EXTRATO DA COMANDA ATIVA) -->
-        <div class="lg:col-span-4 bg-surface-850 border border-slate-800/90 rounded-2xl flex flex-col h-full overflow-hidden shadow-2xl">
+        <!-- DIV 3: PAINEL DIREITO / INFERIOR NO IPHONE (EXTRATO DA COMANDA ATIVA) -->
+        <div id="painel-comanda-ativa" class="lg:col-span-4 bg-surface-850 border-2 border-amber-500/30 md:border md:border-slate-800/90 rounded-2xl flex flex-col md:h-full md:overflow-hidden shadow-2xl scroll-mt-20">
           
           <!-- Cabeçalho do Cliente na Comanda -->
-          <div class="p-3.5 border-b border-slate-800/90 flex justify-between items-center bg-surface-900/50 flex-shrink-0">
+          <div class="p-3.5 border-b border-slate-800/90 flex justify-between items-center bg-surface-900/80 rounded-t-2xl flex-shrink-0">
             <div class="flex items-center gap-2.5 min-w-0">
-              <div id="avatar-cliente-comanda" class="w-9 h-9 rounded-xl bg-surface-800 border border-slate-700 flex items-center justify-center text-lg flex-shrink-0">
+              <div id="avatar-cliente-comanda" class="w-10 h-10 rounded-xl bg-surface-800 border border-slate-700 flex items-center justify-center text-xl flex-shrink-0">
                 👤
               </div>
               <div class="min-w-0">
-                <p id="nome-cliente-comanda" class="text-xs font-extrabold text-slate-100 uppercase tracking-wide truncate">
+                <p id="nome-cliente-comanda" class="text-sm font-extrabold text-slate-100 uppercase tracking-wide truncate">
                   Selecione um amigo
                 </p>
                 <p id="info-cliente-comanda" class="text-[11px] text-slate-400 truncate mt-0.5">
@@ -275,38 +278,38 @@
               </div>
             </div>
 
-            <button onclick="copiarExtratoWhatsApp()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold transition-all flex-shrink-0">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Extrato Zap
+            <button onclick="copiarExtratoWhatsApp()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-xs font-bold transition-all flex-shrink-0 active:scale-95">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Zap
             </button>
           </div>
 
           <!-- Lista de Itens Lançados -->
-          <div id="historico-debitos-cliente" class="flex-1 overflow-y-auto divide-y divide-slate-800/60 px-3.5">
+          <div id="historico-debitos-cliente" class="flex-1 min-h-[150px] max-h-[300px] md:max-h-none overflow-y-auto divide-y divide-slate-800/60 px-3.5">
             <div class="h-full flex flex-col items-center justify-center text-center py-8 text-slate-500">
               <i data-lucide="receipt" class="w-8 h-8 mb-2 opacity-30"></i>
-              <p class="text-xs">Toque em um amigo à esquerda para abrir a comanda.</p>
+              <p class="text-xs">Toque em um amigo para abrir a comanda.</p>
             </div>
           </div>
 
           <!-- Rodapé Total + Botões de Pagamento -->
-          <div class="p-3.5 border-t border-slate-800/90 bg-surface-900/70 space-y-3 flex-shrink-0">
+          <div class="p-4 border-t border-slate-800/90 bg-surface-900 rounded-b-2xl space-y-3 flex-shrink-0">
             <div class="flex justify-between items-end">
               <div>
-                <p class="text-xs font-semibold text-slate-300">Total Acumulado a Receber</p>
-                <p id="status-acerto-label" class="text-[10px] text-slate-500">Aguardando acerto</p>
+                <p class="text-xs font-bold text-slate-300">Total a Receber</p>
+                <p id="status-acerto-label" class="text-[11px] text-slate-500">Toque abaixo para dar baixa</p>
               </div>
               <p id="total-hoje" class="text-2xl font-extrabold text-amber-400 font-mono tabular-nums tracking-tight">R$ 0,00</p>
             </div>
 
             <div class="grid grid-cols-3 gap-2">
-              <button onclick="receberPagamento('Pix')" class="py-2.5 bg-emerald-500 hover:bg-emerald-400 text-surface-950 font-extrabold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 shadow-lg shadow-emerald-500/10">
-                <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> PIX
+              <button onclick="receberPagamento('Pix')" class="py-3.5 md:py-2.5 bg-emerald-500 hover:bg-emerald-400 text-surface-950 font-extrabold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 shadow-lg shadow-emerald-500/20">
+                <i data-lucide="qr-code" class="w-4 h-4"></i> PIX
               </button>
-              <button onclick="receberPagamento('Dinheiro')" class="py-2.5 bg-slate-100 hover:bg-white text-surface-950 font-extrabold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95">
-                <i data-lucide="banknote" class="w-3.5 h-3.5"></i> Dinheiro
+              <button onclick="receberPagamento('Dinheiro')" class="py-3.5 md:py-2.5 bg-slate-100 hover:bg-white text-surface-950 font-extrabold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95">
+                <i data-lucide="banknote" class="w-4 h-4"></i> Dinheiro
               </button>
-              <button onclick="receberPagamento('Cartao')" class="py-2.5 bg-surface-800 hover:bg-surface-750 text-slate-200 border border-slate-700 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95">
-                <i data-lucide="credit-card" class="w-3.5 h-3.5"></i> Cartão
+              <button onclick="receberPagamento('Cartao')" class="py-3.5 md:py-2.5 bg-surface-800 hover:bg-surface-750 text-slate-200 border border-slate-700 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95">
+                <i data-lucide="credit-card" class="w-4 h-4"></i> Cartão
               </button>
             </div>
           </div>
@@ -315,7 +318,7 @@
       </div>
 
       <!-- ==================== ABA 2: FINANCEIRO / LUCRO ==================== -->
-      <div id="aba-lucro" class="hidden h-full overflow-y-auto bg-surface-850 border border-slate-800 rounded-2xl p-4 md:p-6">
+      <div id="aba-lucro" class="hidden md:h-full md:overflow-y-auto bg-surface-850 border border-slate-800 rounded-2xl p-4 md:p-6">
         <div class="mb-5 border-b border-slate-800 pb-4">
           <h2 class="text-lg font-extrabold text-white">Balanço Financeiro & Lucro Real</h2>
           <p class="text-xs text-slate-400">Visão completa de faturamento, caixa, fiados e lucro líquido da operação</p>
@@ -338,7 +341,7 @@
             <p id="stat-lucro-gastos" class="text-xl font-extrabold text-red-400 font-mono mt-1">R$ 0,00</p>
           </div>
         </div>
-        <div id="card-lucro-liquido" class="p-4 bg-emerald-950/30 border border-emerald-500/40 rounded-xl mb-6 flex justify-between items-center">
+        <div id="card-lucro-liquido" class="p-4 bg-emerald-950/30 border border-emerald-500/40 rounded-xl mb-6 flex flex-col sm:flex-row gap-2 justify-between sm:items-center">
           <div>
             <p class="text-xs font-extrabold uppercase text-emerald-400">Lucro Líquido Real da Operação</p>
             <p class="text-[11px] text-slate-400">(Total Vendido Geral - Gastos de Compras)</p>
@@ -350,9 +353,9 @@
       </div>
 
       <!-- ==================== ABA 3: COMPRAS / GASTOS ==================== -->
-      <div id="aba-compras" class="hidden h-full overflow-y-auto bg-surface-850 border border-slate-800 rounded-2xl p-4 md:p-6">
-        <div class="flex justify-between items-center mb-4 border-b border-slate-800 pb-3">
-          <h2 class="text-lg font-extrabold text-white">Lançar Gastos e Compras de Insumos</h2>
+      <div id="aba-compras" class="hidden md:h-full md:overflow-y-auto bg-surface-850 border border-slate-800 rounded-2xl p-4 md:p-6">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b border-slate-800 pb-3">
+          <h2 class="text-lg font-extrabold text-white">Lançar Gastos e Compras</h2>
           <div class="px-3.5 py-2 bg-red-950/40 border border-red-500/30 rounded-xl text-right">
             <p class="text-[10px] text-red-400 font-bold uppercase">Total de Compras</p>
             <p id="stat-total-compras-geral" class="text-base font-extrabold text-red-300 font-mono">R$ 0,00</p>
@@ -374,7 +377,7 @@
           </div>
           <div class="sm:col-span-3 flex flex-col justify-end">
             <span class="text-[10px] text-slate-400 font-bold mb-1">Total: <b id="label-total-item-compra" class="text-amber-400">R$ 0,00</b></span>
-            <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-surface-950 font-bold py-2.5 rounded-lg text-xs transition-all">Lançar Compra</button>
+            <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-surface-950 font-bold py-3 rounded-lg text-xs transition-all">Lançar Compra</button>
           </div>
         </form>
 
@@ -382,48 +385,48 @@
         <div id="lista-compras-registradas" class="space-y-2 max-w-4xl"></div>
       </div>
 
-      <!-- ==================== ABA 4: DEVEDORES ==================== -->
-      <div id="aba-devedores" class="hidden h-full overflow-y-auto bg-surface-850 border border-slate-800 rounded-2xl p-4 md:p-6">
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5 border-b border-slate-800 pb-4">
+      <!-- ==================== ABA 4: DEVEDORES (OTIMIZADA PARA IPHONE) ==================== -->
+      <div id="aba-devedores" class="hidden md:h-full md:overflow-y-auto bg-surface-850 border border-slate-800 rounded-2xl p-4 md:p-6">
+        <div class="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-3 mb-5 border-b border-slate-800 pb-4">
           <div>
             <h2 class="text-lg font-extrabold text-white">Fiados por Data de Evento</h2>
-            <p class="text-xs text-slate-400">Filtre por domingo específico para cobrar pendências</p>
+            <p class="text-xs text-slate-400">Toque em "Abrir Conta" para receber ou lançar itens</p>
           </div>
-          <div class="flex flex-wrap gap-3 items-center">
-            <select id="filtro-data-evento" onchange="renderizarDevedores()" class="p-2.5 bg-surface-900 border border-slate-800 rounded-xl text-xs text-amber-400 font-bold outline-none focus:border-amber-400">
+          <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+            <select id="filtro-data-evento" onchange="renderizarDevedores()" class="p-3 bg-surface-900 border border-slate-700 rounded-xl text-xs text-amber-400 font-bold outline-none focus:border-amber-400">
               <option value="">Todas as Datas (Acumulado)</option>
             </select>
-            <div class="px-3.5 py-2 bg-red-950/40 border border-red-500/30 rounded-xl">
-              <p class="text-[10px] text-red-400 font-bold uppercase">Total Filtrado</p>
-              <p id="stat-total-a-receber" class="text-base font-extrabold text-red-300 font-mono">R$ 0,00</p>
+            <div class="px-4 py-2.5 bg-red-950/40 border border-red-500/30 rounded-xl flex sm:block justify-between items-center">
+              <p class="text-[11px] text-red-400 font-bold uppercase">Total Pendente</p>
+              <p id="stat-total-a-receber" class="text-lg font-extrabold text-red-300 font-mono">R$ 0,00</p>
             </div>
           </div>
         </div>
-        <div id="lista-saldos-devedores" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        <div id="lista-saldos-devedores" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
 
       <!-- ==================== ABA 5: HISTÓRICO ==================== -->
-      <div id="aba-historico" class="hidden h-full overflow-y-auto bg-surface-850 border border-slate-800 rounded-2xl p-4 md:p-6">
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5 border-b border-slate-800 pb-4">
+      <div id="aba-historico" class="hidden md:h-full md:overflow-y-auto bg-surface-850 border border-slate-800 rounded-2xl p-4 md:p-6">
+        <div class="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-4 mb-5 border-b border-slate-800 pb-4">
           <div>
             <h2 class="text-lg font-extrabold text-white">Histórico de Pagamentos Recebidos</h2>
             <p class="text-xs text-slate-400">Registro de acertos efetuados com opção de estorno</p>
           </div>
-          <div class="flex items-center gap-3">
-            <div class="px-3.5 py-2 bg-emerald-950/40 border border-emerald-500/30 rounded-xl">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <div class="px-3.5 py-2 bg-emerald-950/40 border border-emerald-500/30 rounded-xl flex sm:block justify-between items-center">
               <p class="text-[10px] text-emerald-400 font-bold uppercase">Total Arrecadado</p>
               <p id="stat-total-arrecadado" class="text-base font-extrabold text-emerald-300 font-mono">R$ 0,00</p>
             </div>
-            <select id="filtro-cliente-historico" onchange="renderizarHistorico()" class="p-2.5 bg-surface-900 border border-slate-800 rounded-xl text-xs text-slate-200 font-bold outline-none">
+            <select id="filtro-cliente-historico" onchange="renderizarHistorico()" class="p-3 bg-surface-900 border border-slate-800 rounded-xl text-xs text-slate-200 font-bold outline-none">
               <option value="">Todos os clientes</option>
             </select>
           </div>
         </div>
-        <div id="lista-historico-pagamentos" class="space-y-2"></div>
+        <div id="lista-historico-pagamentos" class="space-y-2.5"></div>
       </div>
 
       <!-- ==================== ABA 6: CLIENTES ==================== -->
-      <div id="aba-clientes" class="hidden h-full overflow-y-auto bg-surface-850 border border-slate-800 rounded-2xl p-4 md:p-6">
+      <div id="aba-clientes" class="hidden md:h-full md:overflow-y-auto bg-surface-850 border border-slate-800 rounded-2xl p-4 md:p-6">
         <h2 class="text-lg font-extrabold text-white mb-4">Gerenciar Amigos / Clientes</h2>
         <form onsubmit="salvarCliente(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-6 max-w-2xl bg-surface-900 p-3.5 rounded-xl border border-slate-800">
           <div class="sm:col-span-5">
@@ -434,14 +437,14 @@
           </div>
           <div class="sm:col-span-3 flex gap-2">
             <select id="select-emoji-cliente" class="p-2 bg-surface-950 border border-slate-800 rounded-lg text-base outline-none"></select>
-            <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-surface-950 font-bold px-3 py-2 rounded-lg text-xs transition-all flex-1">Salvar</button>
+            <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-surface-950 font-bold px-3 py-2.5 rounded-lg text-xs transition-all flex-1">Salvar</button>
           </div>
         </form>
         <ul id="lista-clientes-cadastrados" class="divide-y divide-slate-800 max-w-2xl border border-slate-800 rounded-xl bg-surface-900 overflow-hidden"></ul>
       </div>
 
       <!-- ==================== ABA 7: PRODUTOS ==================== -->
-      <div id="aba-produtos" class="hidden h-full overflow-y-auto bg-surface-850 border border-slate-800 rounded-2xl p-4 md:p-6">
+      <div id="aba-produtos" class="hidden md:h-full md:overflow-y-auto bg-surface-850 border border-slate-800 rounded-2xl p-4 md:p-6">
         <h2 class="text-lg font-extrabold text-white mb-4">Gerenciar Produtos & Custo Unitário</h2>
         <form onsubmit="salvarProduto(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 mb-6 max-w-2xl bg-surface-900 p-3.5 rounded-xl border border-slate-800">
           <input type="text" id="input-nome-prod" placeholder="Nome (Ex: Cerveja)" required class="p-2.5 bg-surface-950 border border-slate-800 rounded-lg text-slate-100 placeholder-slate-500 outline-none focus:border-amber-400 text-xs">
@@ -497,13 +500,23 @@
 
     document.getElementById('input-data-evento').value = new Date().toISOString().split('T')[0];
 
+    function toggleMenuMobile() {
+      document.getElementById('mobile-nav').classList.toggle('hidden');
+    }
+
+    function fecharMenuMobile() {
+      if (window.innerWidth < 768) {
+        document.getElementById('mobile-nav').classList.add('hidden');
+      }
+    }
+
     function setFiltroStatusCliente(status) {
       filtroStatusCliente = status;
       ['todos', 'abertos', 'quitados'].forEach(s => {
         const el = document.getElementById(`filtro-cli-${s}`);
         el.className = s === status
-          ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-surface-750 text-white transition-all'
-          : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition-all';
+          ? 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-surface-750 text-white transition-all'
+          : 'px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition-all';
       });
       renderizarTudo();
     }
@@ -513,8 +526,8 @@
       [1, 2, 3, 6].forEach(q => {
         const el = document.getElementById(`btn-qtd-${q}`);
         el.className = q === qtd
-          ? 'px-2 py-0.5 rounded text-[11px] font-extrabold bg-amber-500 text-surface-950 transition-all'
-          : 'px-2 py-0.5 rounded text-[11px] font-bold text-slate-400 hover:text-white transition-all';
+          ? 'px-2.5 py-1 rounded text-[11px] font-extrabold bg-amber-500 text-surface-950 transition-all'
+          : 'px-2.5 py-1 rounded text-[11px] font-bold text-slate-400 hover:text-white transition-all';
       });
     }
 
@@ -618,27 +631,42 @@
     }
 
     function mudarAba(aba) {
+      fecharMenuMobile();
       ['comandas', 'lucro', 'compras', 'devedores', 'historico', 'clientes', 'produtos'].forEach(a => {
         document.getElementById(`aba-${a}`).classList.add('hidden');
         const btn = document.getElementById(`btn-${a}`);
         if (btn) {
-          btn.className = 'nav-item w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-surface-800 transition-all';
+          btn.className = 'nav-item w-full flex items-center justify-between px-3 py-2.5 md:py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-surface-800 transition-all';
         }
       });
       document.getElementById(`aba-${aba}`).classList.remove('hidden');
       const activeBtn = document.getElementById(`btn-${aba}`);
       if (activeBtn) {
-        activeBtn.className = 'nav-item w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition-all bg-amber-500/15 text-amber-400 border border-amber-500/30';
+        activeBtn.className = 'nav-item w-full flex items-center justify-between px-3 py-2.5 md:py-2 rounded-xl text-xs font-semibold transition-all bg-amber-500/15 text-amber-400 border border-amber-500/30';
       }
       document.getElementById('header-titulo-aba').innerText = NOMES_ABAS[aba] || 'Comandas';
       renderizarTudo();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function abrirContaFiado(nomeCliente) {
+      selecionarCliente(nomeCliente);
+      mudarAba('comandas');
+      setTimeout(() => {
+        const painel = document.getElementById('painel-comanda-ativa');
+        if (painel && window.innerWidth < 1024) {
+          painel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 150);
     }
 
     function renderizarTudo() {
-      // Atualizar contadores da Sidebar
       const totalFiadoGeral = Object.values(db.saldos).reduce((acc, s) => acc + (s.total || 0), 0);
       const qtdDevedores = Object.values(db.saldos).filter(s => (s.total || 0) > 0).length;
-      document.getElementById('sidebar-total-receber').innerText = `R$ ${totalFiadoGeral.toFixed(2).replace('.', ',')}`;
+      const textoTotal = `R$ ${totalFiadoGeral.toFixed(2).replace('.', ',')}`;
+      
+      document.getElementById('sidebar-total-receber').innerText = textoTotal;
+      document.getElementById('mobile-saldo-topo').innerText = `A receber: ${textoTotal}`;
       document.getElementById('badge-devedores').innerText = qtdDevedores;
       document.getElementById('badge-clientes').innerText = db.clientes.length;
       document.getElementById('badge-produtos').innerText = db.produtos.length;
@@ -660,16 +688,16 @@
         const saldoDevTotal = (db.saldos[c.nome] && db.saldos[c.nome].total) || 0;
         
         return `
-          <button onclick="selecionarCliente('${c.nome}')" class="p-2.5 rounded-xl border flex items-center gap-2.5 transition-all text-left ${
+          <button onclick="selecionarCliente('${c.nome}')" class="p-3 rounded-xl border flex items-center gap-2.5 transition-all text-left active:scale-95 ${
             isSelected 
-              ? 'bg-amber-500/10 border-amber-500 ring-1 ring-amber-500/40' 
+              ? 'bg-amber-500/15 border-amber-500 ring-1 ring-amber-500/40' 
               : 'bg-surface-800/80 border-slate-800 hover:border-slate-700 hover:bg-surface-800'
           }">
             <span class="text-2xl flex-shrink-0 leading-none">${c.emoji || '👤'}</span>
             <div class="overflow-hidden min-w-0 flex-1">
-              <p class="font-extrabold text-slate-100 text-[11px] uppercase tracking-tight truncate">${c.nome}</p>
+              <p class="font-extrabold text-slate-100 text-xs uppercase tracking-tight truncate">${c.nome}</p>
               ${saldoDevTotal > 0 
-                ? `<p class="font-mono font-bold text-red-400 text-[11px] tabular-nums mt-0.5">R$ ${saldoDevTotal.toFixed(2).replace('.', ',')}</p>`
+                ? `<p class="font-mono font-bold text-red-400 text-xs tabular-nums mt-0.5">R$ ${saldoDevTotal.toFixed(2).replace('.', ',')}</p>`
                 : `<p class="text-emerald-400 font-semibold text-[11px] mt-0.5">Quitado</p>`
               }
             </div>
@@ -682,40 +710,40 @@
       const produtosFiltrados = db.produtos.filter(p => p.nome.toLowerCase().includes(termoProd));
 
       document.getElementById('lista-produtos-cards').innerHTML = produtosFiltrados.map(p => `
-        <button onclick="adicionarItemDirecto(${p.id})" class="p-2.5 bg-surface-800/80 hover:bg-surface-800 border border-slate-800 hover:border-amber-500/50 rounded-xl flex flex-col justify-between items-start active:scale-95 transition-all text-left group">
+        <button onclick="adicionarItemDirecto(${p.id})" class="p-3 bg-surface-800/80 hover:bg-surface-800 border border-slate-800 hover:border-amber-500/50 rounded-xl flex flex-col justify-between items-start active:scale-95 transition-all text-left group">
           <div class="w-full flex justify-between items-start gap-1">
-            <span class="font-bold text-slate-200 text-xs line-clamp-1">${p.nome}</span>
-            <span class="w-5 h-5 rounded-md bg-surface-900 border border-slate-700 group-hover:border-amber-500/50 group-hover:text-amber-400 flex items-center justify-center text-slate-400 text-xs font-bold flex-shrink-0">+</span>
+            <span class="font-bold text-slate-200 text-xs line-clamp-2">${p.nome}</span>
+            <span class="w-6 h-6 rounded-lg bg-surface-900 border border-slate-700 group-hover:border-amber-500/50 group-hover:text-amber-400 flex items-center justify-center text-slate-400 text-xs font-bold flex-shrink-0">+</span>
           </div>
           <span class="text-amber-400 font-mono font-bold text-xs tabular-nums mt-2">R$ ${parseFloat(p.preco).toFixed(2).replace('.', ',')}</span>
         </button>
       `).join('');
 
       document.getElementById('lista-clientes-cadastrados').innerHTML = db.clientes.map(c => `
-        <li class="p-3 flex justify-between items-center text-xs">
+        <li class="p-3.5 flex justify-between items-center text-xs">
           <div class="flex items-center gap-2.5">
-            <span class="text-xl">${c.emoji}</span>
+            <span class="text-2xl">${c.emoji}</span>
             <div>
-              <span class="font-bold text-slate-100 block">${c.nome}</span>
-              ${c.telefone ? `<span class="text-[11px] text-slate-400">${c.telefone}</span>` : '<span class="text-[10px] text-slate-600 italic">Sem telefone</span>'}
+              <span class="font-bold text-slate-100 block text-sm">${c.nome}</span>
+              ${c.telefone ? `<span class="text-xs text-slate-400">${c.telefone}</span>` : '<span class="text-[11px] text-slate-600 italic">Sem telefone</span>'}
             </div>
           </div>
           <div class="flex gap-1.5">
-            <button onclick="editarCliente('${c.id}')" class="text-xs text-blue-400 hover:bg-blue-950/60 px-2.5 py-1 rounded-lg font-semibold border border-blue-500/20">Editar</button>
-            <button onclick="removerCliente('${c.id}')" class="text-xs text-red-400 hover:bg-red-950/60 px-2.5 py-1 rounded-lg font-semibold border border-red-500/20">Excluir</button>
+            <button onclick="editarCliente('${c.id}')" class="text-xs text-blue-400 hover:bg-blue-950/60 px-3 py-1.5 rounded-lg font-semibold border border-blue-500/20">Editar</button>
+            <button onclick="removerCliente('${c.id}')" class="text-xs text-red-400 hover:bg-red-950/60 px-3 py-1.5 rounded-lg font-semibold border border-red-500/20">Excluir</button>
           </div>
         </li>
       `).join('');
 
       document.getElementById('lista-produtos-cadastrados').innerHTML = db.produtos.map(p => `
-        <div class="p-3 border border-slate-800 rounded-xl flex justify-between items-center bg-surface-900 text-xs">
+        <div class="p-3.5 border border-slate-800 rounded-xl flex justify-between items-center bg-surface-900 text-xs">
           <div>
-            <span class="font-bold text-slate-200 block">${p.nome}</span>
-            <span class="text-[11px] text-slate-400">Custo: R$ ${parseFloat(p.custo || 0).toFixed(2)} • Venda: R$ ${parseFloat(p.preco).toFixed(2)}</span>
+            <span class="font-bold text-slate-200 block text-sm">${p.nome}</span>
+            <span class="text-xs text-slate-400">Custo: R$ ${parseFloat(p.custo || 0).toFixed(2)} • Venda: R$ ${parseFloat(p.preco).toFixed(2)}</span>
           </div>
           <div class="flex gap-1.5">
-            <button onclick="editarProduto(${p.id})" class="text-xs text-blue-400 hover:bg-blue-950 px-2 py-1 rounded-lg border border-blue-500/20">✏️</button>
-            <button onclick="removerProduto(${p.id})" class="text-xs text-red-400 hover:bg-red-950 px-2 py-1 rounded-lg border border-red-500/20">🗑️</button>
+            <button onclick="editarProduto(${p.id})" class="text-xs text-blue-400 hover:bg-blue-950 px-2.5 py-1.5 rounded-lg border border-blue-500/20">✏️</button>
+            <button onclick="removerProduto(${p.id})" class="text-xs text-red-400 hover:bg-red-950 px-2.5 py-1.5 rounded-lg border border-red-500/20">🗑️</button>
           </div>
         </div>
       `).join('');
@@ -734,7 +762,7 @@
     }
 
     async function adicionarItemDirecto(produtoId) {
-      if (!clienteAtual) return alert('Selecione um amigo no painel antes de lançar o produto!');
+      if (!clienteAtual) return alert('Selecione um amigo antes de lançar o produto!');
 
       const prod = db.produtos.find(p => p.id === produtoId);
       if (!prod) return;
@@ -810,7 +838,7 @@
         conteinerHistorico.innerHTML = `
           <div class="h-full flex flex-col items-center justify-center text-center py-8 text-slate-500">
             <i data-lucide="receipt" class="w-8 h-8 mb-2 opacity-30"></i>
-            <p class="text-xs">Toque em um amigo à esquerda para abrir a comanda.</p>
+            <p class="text-xs">Toque em um amigo para abrir a comanda.</p>
           </div>`;
         labelTotal.innerText = 'R$ 0,00';
         return;
@@ -833,15 +861,15 @@
           </div>`;
       } else {
         conteinerHistorico.innerHTML = historico.map(h => `
-          <div class="py-2.5 flex justify-between items-center gap-2 hover:bg-surface-800/40 px-1 transition-all">
+          <div class="py-3 flex justify-between items-center gap-2 hover:bg-surface-800/40 px-1 transition-all">
             <div class="min-w-0">
               <p class="text-xs font-bold text-slate-100 truncate">${h.descricao}</p>
-              <p class="text-[10px] text-slate-500 font-medium">${h.data}</p>
+              <p class="text-[11px] text-slate-500 font-medium">${h.data}</p>
             </div>
             <div class="flex items-center gap-3 flex-shrink-0">
               <span class="font-mono font-bold text-slate-200 text-xs tabular-nums">R$ ${h.valor.toFixed(2).replace('.', ',')}</span>
-              <button onclick="estornarItemConta(${h.idItem || 0})" class="text-slate-500 hover:text-red-400 transition-colors p-1" title="Remover lançamento">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <button onclick="estornarItemConta(${h.idItem || 0})" class="text-slate-400 hover:text-red-400 transition-colors p-1.5" title="Remover lançamento">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
             </div>
           </div>
@@ -873,6 +901,18 @@
 
           alert(`Pagamento de R$ ${valorPago.toFixed(2)} recebido de ${clienteAtual}!`);
           carregarDadosDoSupabase();
+        } else {
+          db.pagamentos.unshift({
+            id: Date.now(),
+            cliente: clienteAtual,
+            valor: valorPago,
+            formaPagamento: meio,
+            data: new Date().toLocaleString('pt-BR')
+          });
+          delete db.saldos[clienteAtual];
+          salvarLocal();
+          alert(`Pagamento de R$ ${valorPago.toFixed(2)} recebido de ${clienteAtual}!`);
+          renderizarTudo();
         }
       }
     }
@@ -884,6 +924,8 @@
       if (confirm(`Deseja CANCELAR/ESTORNAR o pagamento de R$ ${pgt.valor.toFixed(2)} de ${pgt.cliente}?`)) {
         if (supabaseClient) {
           await supabaseClient.from('vendas').delete().eq('id', idPagamento);
+        } else {
+          db.pagamentos = db.pagamentos.filter(p => p.id !== idPagamento);
         }
         salvarLocal();
         alert(`Estorno de R$ ${pgt.valor.toFixed(2)} realizado!`);
@@ -898,7 +940,7 @@
 
       if (saldo <= 0) return alert(`${clienteAtual} está com a conta quitada!`);
 
-      let texto = `*EXTRATO DE CONTA ACUMULADA*\n`;
+      let texto = `*EXTRATO DE CONTA - BAR DO ROBINHO*\n`;
       texto += `👤 *Cliente:* ${clienteAtual}\n`;
       texto += `💰 *Saldo Total Pendente:* R$ ${saldo.toFixed(2)}\n\n`;
       texto += `*Consumo por Data de Evento:*\n`;
@@ -928,7 +970,7 @@
         numLimpo = '55' + numLimpo;
       }
 
-      const mensagem = `Cobrança do Bar Informa: seu débito esta em aberto no valor de R$ ${valorPendente.toFixed(2)}\nCaso ja tenha quitado essa pendência favor ignorar mensagem\nMensagem automática, chave 43991411006`;
+      const mensagem = `Cobrança do Bar do Robinho Informa: seu débito está em aberto no valor de R$ ${valorPendente.toFixed(2)}\nCaso já tenha quitado essa pendência favor ignorar mensagem\nMensagem automática, chave PIX: 43991411006`;
       window.open(`https://wa.me/${numLimpo}?text=${encodeURIComponent(mensagem)}`, '_blank');
     }
 
@@ -949,10 +991,10 @@
       elLucro.innerText = `R$ ${lucroLiquido.toFixed(2)}`;
 
       if (lucroLiquido >= 0) {
-        cardLucro.className = "p-4 bg-emerald-950/30 border border-emerald-500/40 rounded-xl mb-6 flex justify-between items-center";
+        cardLucro.className = "p-4 bg-emerald-950/30 border border-emerald-500/40 rounded-xl mb-6 flex flex-col sm:flex-row gap-2 justify-between sm:items-center";
         elLucro.className = "text-2xl font-extrabold text-emerald-300 font-mono";
       } else {
-        cardLucro.className = "p-4 bg-red-950/30 border border-red-500/40 rounded-xl mb-6 flex justify-between items-center";
+        cardLucro.className = "p-4 bg-red-950/30 border border-red-500/40 rounded-xl mb-6 flex flex-col sm:flex-row gap-2 justify-between sm:items-center";
         elLucro.className = "text-2xl font-extrabold text-red-400 font-mono";
       }
 
@@ -1037,14 +1079,14 @@
       }
 
       conteiner.innerHTML = db.compras.map(c => `
-        <div class="p-3 border border-slate-800 rounded-xl bg-surface-900 flex justify-between items-center text-xs">
+        <div class="p-3.5 border border-slate-800 rounded-xl bg-surface-900 flex justify-between items-center text-xs">
           <div>
-            <span class="font-bold text-slate-200 block">${c.descricao}</span>
+            <span class="font-bold text-slate-200 block text-sm">${c.descricao}</span>
             <span class="text-[11px] text-slate-400">${c.quantidade || 1}x R$ ${(c.valorUnitario || c.valor).toFixed(2)} • ${c.data}</span>
           </div>
           <div class="flex items-center gap-3">
-            <span class="font-mono font-bold text-red-400">R$ ${parseFloat(c.valor).toFixed(2)}</span>
-            <button onclick="removerCompra(${c.id})" class="text-slate-500 hover:text-red-400">🗑️</button>
+            <span class="font-mono font-bold text-red-400 text-sm">R$ ${parseFloat(c.valor).toFixed(2)}</span>
+            <button onclick="removerCompra(${c.id})" class="text-slate-500 hover:text-red-400 p-1">🗑️</button>
           </div>
         </div>
       `).join('');
@@ -1082,31 +1124,31 @@
       document.getElementById('stat-total-a-receber').innerText = `R$ ${totalGeralAReceber.toFixed(2)}`;
 
       if (devedores.length === 0) {
-        conteiner.innerHTML = '<p class="text-slate-500 text-center py-8 col-span-full text-xs">Nenhuma pendência encontrada! 🎉</p>';
+        conteiner.innerHTML = '<p class="text-slate-500 text-center py-8 col-span-full text-sm">Nenhuma pendência encontrada! 🎉</p>';
         return;
       }
 
       conteiner.innerHTML = devedores.map(d => `
-        <div class="border border-slate-800 rounded-xl p-3.5 bg-surface-900 space-y-2.5">
-          <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-            <span class="font-bold text-slate-100 text-xs flex items-center gap-2">
-              <span class="text-xl">${d.emoji}</span> ${d.nome}
+        <div class="border border-slate-700/90 rounded-2xl p-4 bg-surface-900 space-y-3 shadow-lg">
+          <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+            <span class="font-extrabold text-slate-100 text-sm flex items-center gap-2.5">
+              <span class="text-2xl">${d.emoji}</span> ${d.nome}
             </span>
-            <span class="font-mono font-extrabold text-red-400 text-sm">R$ ${d.saldo.toFixed(2)}</span>
+            <span class="font-mono font-extrabold text-red-400 text-base">R$ ${d.saldo.toFixed(2)}</span>
           </div>
-          <div class="space-y-1 max-h-32 overflow-y-auto pr-1">
+          <div class="space-y-1.5 max-h-44 overflow-y-auto pr-1">
             ${d.historico.map(h => `
-              <div class="flex justify-between text-[11px] text-slate-400">
-                <span><b class="text-slate-300">${h.data}</b>: ${h.descricao}</span>
-                <span class="font-mono text-slate-300">R$ ${h.valor.toFixed(2)}</span>
+              <div class="flex justify-between items-center text-xs text-slate-300 bg-surface-950/60 px-2.5 py-1.5 rounded-lg">
+                <span class="truncate pr-2"><b class="text-amber-400/90">${h.data}</b>: ${h.descricao}</span>
+                <span class="font-mono font-bold text-slate-200 flex-shrink-0">R$ ${h.valor.toFixed(2)}</span>
               </div>
             `).join('')}
           </div>
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <button onclick="cobrarWhatsApp('${d.nome}', ${d.saldo})" class="py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-[11px] transition-all">
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button onclick="cobrarWhatsApp('${d.nome}', ${d.saldo})" class="py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold rounded-xl text-xs transition-all active:scale-95">
               💬 Cobrar Zap
             </button>
-            <button onclick="selecionarCliente('${d.nome}'); mudarAba('comandas');" class="py-1.5 bg-amber-500 hover:bg-amber-400 text-surface-950 font-bold rounded-lg text-[11px] transition-all">
+            <button onclick="abrirContaFiado('${d.nome}')" class="py-3 bg-amber-500 hover:bg-amber-400 text-surface-950 font-extrabold rounded-xl text-xs transition-all active:scale-95">
               Abrir Conta
             </button>
           </div>
@@ -1132,14 +1174,14 @@
       }
 
       conteiner.innerHTML = pgtsFiltrados.map(p => `
-        <div class="p-3 border border-slate-800 rounded-xl bg-surface-900 flex justify-between items-center text-xs">
+        <div class="p-3.5 border border-slate-800 rounded-xl bg-surface-900 flex justify-between items-center text-xs">
           <div>
-            <span class="font-bold text-slate-100 block">${p.cliente}</span>
+            <span class="font-bold text-slate-100 block text-sm">${p.cliente}</span>
             <span class="text-[11px] text-slate-400">${p.data} • Via <b class="text-amber-400">${p.formaPagamento}</b></span>
           </div>
           <div class="flex items-center gap-3">
             <span class="font-mono font-bold text-emerald-400 text-sm">R$ ${parseFloat(p.valor).toFixed(2)}</span>
-            <button onclick="estornarPagamento(${p.id})" class="text-[11px] bg-red-950/60 hover:bg-red-900 text-red-300 font-bold px-2.5 py-1 rounded-lg border border-red-500/20">
+            <button onclick="estornarPagamento(${p.id})" class="text-[11px] bg-red-950/60 hover:bg-red-900 text-red-300 font-bold px-3 py-1.5 rounded-lg border border-red-500/20">
               Estornar
             </button>
           </div>
